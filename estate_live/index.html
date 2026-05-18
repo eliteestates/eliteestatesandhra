@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Estates | Ultra Luxury Land</title>
+    
+    <meta name="description" content="Elite Estates offers direct access to verified, ultra-luxury land parcels and high-value real estate across Andhra Pradesh. Secure your legacy today.">
+    <meta name="keywords" content="Elite Estates, Buy Land Andhra Pradesh, Luxury Land Parcels, Elite Estates Real Estate">
+    <meta name="author" content="Elite Estates">
+    <meta name="robots" content="index, follow">
+    
+    <meta name="google-site-verification" content="JTO87VzVsVGJUp8p8XsUs9eprT1SKNP11rXh5ifGdYA" />
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body onmouseleave="autoCloseMenu()">
+
+    <div class="cursor-glow"></div>
+    <div class="cursor-point"></div>
+
+    <div id="appContainer">
+
+        <div class="sidebar" id="sidebar" onmouseleave="autoCloseMenu()">
+            <a href="#" class="side-btn-capsule" onclick="toggleMenu()">HOME</a>
+            <a href="#about" class="side-btn-capsule" onclick="toggleMenu()">ABOUT</a>
+            <a href="#listings" class="side-btn-capsule" onclick="toggleMenu(); filterListings('all')">BUY LAND</a>
+            <a href="#" class="side-btn-capsule" onclick="toggleMenu(); showModal('sellModal')">SELL LAND</a>
+            <a href="#listings" class="side-btn-capsule" onclick="toggleMenu(); filterListings('mine')">MY LISTINGS</a>
+            
+            <p onclick="toggleMenu()" style="color: #ff4b2b; cursor: pointer; margin-top: auto; font-size: 10px; font-family: 'Syncopate'; text-align: center; text-transform: uppercase; letter-spacing: 1px; font-weight: 700;">CLOSE MENU</p>
+        </div>
+
+        <nav class="navbar">
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <div class="nav-toggle" id="navToggle" onclick="toggleMenu()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="logo">ELITE ESTATES</div>
+            </div>
+            
+            <div class="nav-desktop-actions" style="display: flex; gap: 15px; margin-right: auto; margin-left: 40px;">
+                <a href="#listings" class="btn-text-premium-capsule" onclick="filterListings('all')">BUY ASSETS</a>
+                <a href="javascript:void(0)" class="btn-text-premium-capsule" onclick="showModal('sellModal')">LIST PROPERTY</a>
+                <a href="#listings" class="btn-text-premium-capsule" onclick="filterListings('mine')">MY LISTINGS</a>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: flex-end; gap: 15px;">
+                <div id="user-welcome" style="display: none; font-family: 'Syncopate'; font-size: 10px; color: #606570; font-weight: 700; letter-spacing: 1px; background: rgba(255,255,255,0.02); padding: 8px 18px; border-radius: 50px; border: 1px solid var(--glass-border);">
+                    IP: <span id="display-name" style="color: #fcf6ba;">SECURE</span>
+                </div>
+            </div>
+        </nav>
+
+        <div class="hero">
+            <div id="adaptiveHero">
+                <span class="adaptive-word">SECURE</span><span class="adaptive-word">YOUR</span><span class="adaptive-word">LEGACY</span>
+            </div>
+            <p style="letter-spacing: 8px; opacity: 0.8; font-weight: 300; margin-top: 25px; margin-bottom: 40px;">PREMIUM ASSET VERIFICATION</p>
+            
+            <div class="hero-cta-group" style="display: flex; gap: 25px; z-index: 10;">
+                <a href="#listings" class="btn-luxury-action gold">
+                    <span>EXPLORE BUYING</span>
+                </a>
+                <button class="btn-luxury-action glass" onclick="showModal('sellModal')">
+                    SELL AN ASSET
+                </button>
+            </div>
+        </div>
+
+        <div id="about" style="padding: 120px 8%; background: #05070a; text-align: center; border-top: 1px solid var(--glass-border);">
+            <h2 style="font-family: 'Syncopate'; color: #fcf6ba; letter-spacing: 3px; margin-bottom: 30px;">ABOUT ELITE ESTATES</h2>
+            <p style="max-width: 800px; margin: 0 auto; line-height: 1.8; color: #a0a5b0; font-weight: 300; font-size: 16px;">
+                We offer direct access to verified, ultra-luxury land parcels and high-value real estate. Our platform brings peerless structural security, crystal clear transparency, and direct communication channels to legendary asset acquisition.
+            </p>
+        </div>
+
+        <div id="listings" style="padding: 100px 8%; background: #090d16; min-height: 50vh; border-top: 1px solid var(--glass-border); text-align: center;">
+            
+            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 50px; position: relative;">
+                <h2 id="listingsHeading" style="font-family: 'Syncopate'; color: #fcf6ba; letter-spacing: 3px; text-align: center; margin: 0;">AVAILABLE PROPERTIES</h2>
+                <button id="marketplaceReturnBtn" class="btn-return-marketplace" onclick="filterListings('all')">
+                    <i class="fas fa-arrow-left"></i> GO BACK TO MARKETPLACE
+                </button>
+            </div>
+            
+            <div style="width: 100%; display: flex; flex-direction: column; gap: 40px; align-items: center;">
+                <div id="listingsContainer" class="listings-cards-grid" style="width: 100%;">
+                    <p style="text-align: center; opacity: 0.5; grid-column: 1/-1;">Loading premium assets...</p>
+                </div>
+
+                <div id="viewMoreButtonWrapper" style="display: none; justify-content: center; margin-top: 20px;">
+                    <button id="loadMoreLandsBtn" class="btn-luxury-action glass" style="padding: 14px 45px; font-size: 10px; border-color: #bf953f; color: #fcf6ba;" onclick="showModal('allListingsModal')">
+                        VIEW MORE LISTINGS <i class="fas fa-expand-arrows-alt" style="font-size: 10px; margin-left: 8px;"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <a href="https://wa.me/918074828982" class="wa-float" target="_blank" aria-label="Contact via WhatsApp">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+
+        <footer style="padding: 60px 8% 40px 8%; background: #05070a; border-top: 1px solid var(--glass-border); text-align: center; position: relative; z-index: 10;">
+            <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 25px;">
+                <div style="font-family: 'Syncopate'; font-size: 14px; color: #fcf6ba; letter-spacing: 3px;">ELITE ESTATES</div>
+                
+                <div class="footer-contact-grid">
+                    <a href="mailto:eliteestates@gmail.com" class="footer-link">
+                        <i class="fas fa-envelope"></i>eliteestates@gmail.com
+                    </a>
+                    <a href="tel:+918074828982" class="footer-link">
+                        <i class="fas fa-phone-alt"></i>+91 80748 28982
+                    </a>
+                </div>
+
+                <hr style="width: 100%; border: none; border-top: 1px solid rgba(255,255,255,0.05); margin: 20px 0;">
+                
+                <p onclick="triggerSecretMasterKeyChallenge()" style="font-size: 11px; color: #606570; letter-spacing: 1px; margin: 0; text-transform: uppercase; cursor: pointer; user-select: none;">
+                    © 2026 Elite Estates. All Premium Assets Secured and Verified via Address Handshake.
+                </p>
+            </div>
+        </footer>
+
+    </div> 
+
+    <div id="allListingsModal" class="modal" style="display: none;" onclick="handleOverlayClick(event, 'allListingsModal')">
+        <div class="modal-box" style="width: 92% !important; max-width: 1300px !important; height: 92vh !important; background: #060911 !important; padding: 40px 35px !important; border: 1px solid var(--glass-border) !important; display: flex; flex-direction: column;">
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 20px; margin-bottom: 25px;">
+                <div style="text-align: left;">
+                    <h2 style="color:#fcf6ba; font-family:'Syncopate'; font-size:18px; margin:0; letter-spacing:2px;">ALL PREMIUM REAL ESTATE LISTINGS</h2>
+                    <p style="font-size:9px; color:#606570; letter-spacing:2px; margin:5px 0 0 0; font-family:'Syncopate';">GLOBAL REALTIME MARKETPLACE OVERVIEW</p>
+                </div>
+                <button class="btn-capsule" style="padding: 10px 24px; font-size: 9px; background: rgba(255,75,43,0.08); border-color: rgba(255,75,43,0.2); color:#ff4b2b;" onclick="safelyCloseActiveModalViaHistory()">CLOSE MARKETPLACE [X]</button>
+            </div>
+            
+            <div id="allModalListingsGrid" class="listings-cards-grid" style="flex: 1; overflow-y: auto; padding: 5px;">
+                </div>
+        </div>
+    </div>
+
+    <div id="sellModal" class="modal" style="display: none;" onclick="handleOverlayClick(event, 'sellModal')">
+        <div class="modal-box compact-sell-box" style="width: 420px !important;">
+            <h2 style="color:#fcf6ba; font-family:'Syncopate'; font-size:16px; margin-bottom:5px; letter-spacing:1px;">LIST ASSET</h2>
+            <p style="font-size:9px; color:#606570; letter-spacing:2px; margin-bottom:15px; font-family:'Syncopate';">PROPERTY PROFILE DETAILS</p>
+            
+            <input type="text" id="assetTitle" placeholder="Property Title / Name" class="compact-input">
+            <input type="text" id="assetLocation" placeholder="Land Location Address (Village/Town)" class="compact-input">
+            <input type="text" id="assetMapsUrl" placeholder="Google Maps Link / Coordinates" class="compact-input">
+            
+            <input type="text" id="assetPriceDummy" placeholder="Price (in Rupees)" class="compact-input" oninput="formatLiveCurrencyField(this, 'assetPrice', 'modalLiveWordsPreview')">
+            <input type="hidden" id="assetPrice">
+            <p id="modalLiveWordsPreview" style="font-size: 9px; color: #bf953f; font-family: 'Inter'; text-align: left; margin: -2px 0 8px 5px; font-style: italic; text-transform: uppercase; letter-spacing: 0.5px;"></p>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 5px 0;">
+                <div>
+                    <label class="filter-field-label" style="font-size:7px; margin-bottom:2px;">ACRES</label>
+                    <input type="number" id="assetAcres" placeholder="Acres" min="0" step="any" class="compact-input" style="margin:0;" oninput="syncMeasurementCalculationsEngine('acres', 'asset')">
+                </div>
+                <div>
+                    <label class="filter-field-label" style="font-size:7px; margin-bottom:2px;">CENTS</label>
+                    <input type="number" id="assetCents" placeholder="Cents" min="0" max="99" step="any" class="compact-input" style="margin:0;" oninput="syncMeasurementCalculationsEngine('cents', 'asset')">
+                </div>
+                <div>
+                    <label class="filter-field-label" style="font-size:7px; margin-bottom:2px;">SQ FEET</label>
+                    <input type="number" id="assetSqFt" placeholder="Sq Feet" min="0" step="any" class="compact-input" style="margin:0;" oninput="syncMeasurementCalculationsEngine('sqFt', 'asset')">
+                </div>
+                <div>
+                    <label class="filter-field-label" style="font-size:7px; margin-bottom:2px;">SQ YARDS</label>
+                    <input type="number" id="assetSqYds" placeholder="Sq Yards" min="0" step="any" class="compact-input" style="margin:0;" oninput="syncMeasurementCalculationsEngine('sqYds', 'asset')">
+                </div>
+            </div>
+
+            <select id="assetDistrict" class="luxury-select compact-select" style="margin: 5px 0; width: 100%;">
+                <option value="" disabled selected>SELECT DISTRICT</option>
+                <option value="alluri sitharama raju">Alluri Sitharama Raju</option>
+                <option value="anakapalli">Anakapalli</option>
+                <option value="anantapuramu">Anantapuramu</option>
+                <option value="annamayya">Annamayya</option>
+                <option value="bapatla">Bapatla</option>
+                <option value="chittoor">Chittoor</option>
+                <option value="dr. b.r. ambedkar konaseema">Dr. B.R. Ambedkar Konaseema</option>
+                <option value="east godavari">East Godavari</option>
+                <option value="eluru">Eluru</option>
+                <option value="guntur">Guntur</option>
+                <option value="kakinada">Kakinada</option>
+                <option value="krishna">Krishna</option>
+                <option value="kurnool">Kurnool</option>
+                <option value="markapuram">Markapuram</option>
+                <option value="nandyal">Nandyal</option>
+                <option value="ntr">NTR</option>
+                <option value="palnadu">Palnadu</option>
+                <option value="parvathipuram manyam">Parvathipuram Manyam</option>
+                <option value="polavaram">Polavaram</option>
+                <option value="prakasam">Prakasam</option>
+                <option value="sri potti sriramulu nellore">Sri Potti Sriramulu Nellore</option>
+                <option value="sri sathya sai">Sri Sathya Sai</option>
+                <option value="srikakulam">Srikakulam</option>
+                <option value="tirupati">Tirupati</option>
+                <option value="visakhapatnam">Visakhapatnam</option>
+                <option value="vizianagaram">Vizianagaram</option>
+                <option value="west godavari">West Godavari</option>
+                <option value="ysr kadapa">YSR Kadapa</option>
+            </select>
+
+            <div style="margin: 10px 0; text-align: left;">
+                <label style="font-size: 9px; font-family:'Syncopate'; color:#a0a5b0; display:block; margin-bottom:5px; letter-spacing:1px;">Upload Land Images (Up to 3 Max):</label>
+                <input type="file" id="assetImages" accept="image/*" multiple class="luxury-file-input compact-file">
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button class="btn-capsule compact-action-btn" style="flex: 2; background:var(--gold); color:#000; " onclick="handlePublishAsset(event)">PUBLISH</button>
+                <button class="btn-capsule compact-action-btn cancel-btn" style="flex: 1;" onclick="safelyCloseActiveModalViaHistory()">CANCEL</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal" style="display: none;" onclick="handleOverlayClick(event, 'editModal')">
+        <div class="modal-box compact-sell-box" style="width: 420px !important;">
+            <h2 style="color:#fcf6ba; font-family:'Syncopate'; font-size:16px; margin-bottom:5px; letter-spacing:1px;">EDIT ASSET DATA</h2>
+            <p style="font-size:9px; color:#606570; letter-spacing:2px; margin-bottom:15px; font-family:'Syncopate';">RE-ALLOCATE SECURE METADATA</p>
+            
+            <input type="text" id="editTitle" placeholder="Update Title / Venture Name" class="compact-input">
+            <input type="text" id="editLocation" placeholder="Update Location Address" class="compact-input">
+            <input type="text" id="editMapsUrl" placeholder="Update Satellite Maps URL" class="compact-input">
+            
+            <input type="text" id="editPriceDummy" placeholder="Update Valuation Price" class="compact-input" oninput="formatLiveCurrencyField(this, 'editPrice', 'editLiveWordsPreview')">
+            <input type="hidden" id="editPrice">
+            <p id="editLiveWordsPreview" style="font-size: 9px; color: #bf953f; font-family: 'Inter'; text-align: left; margin: -2px 0 8px 5px; font-style: italic; text-transform: uppercase; letter-spacing: 0.5px;"></p>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 5px 0;">
+                <div>
+                    <label class="filter-field-label" style="font-size:7px; margin-bottom:2px;">ACRES</label>
+                    <input type="number" id="editAcres" placeholder="Acres" min="0" step="any" class="compact-input" style="margin:0;" oninput="syncMeasurementCalculationsEngine('acres', 'edit')">
+                </div>
+                <div>
+                    <label class="filter-field-label" style="font-size:7px; margin-bottom:2px;">CENTS</label>
+                    <input type="number" id="editCents" placeholder="Cents" min="0" max="99" step="any" class="compact-input" style="margin:0;" oninput="syncMeasurementCalculationsEngine('cents', 'edit')">
+                </div>
+                <div>
+                    <label class="filter-field-label" style="font-size:7px; margin-bottom:2px;">SQ FEET</label>
+                    <input type="number" id="editSqFt" placeholder="Sq Feet" min="0" step="any" class="compact-input" style="margin:0;" oninput="syncMeasurementCalculationsEngine('sqFt', 'edit')">
+                </div>
+                <div>
+                    <label class="filter-field-label" style="font-size:7px; margin-bottom:2px;">SQ YARDS</label>
+                    <input type="number" id="editSqYds" placeholder="Sq Yards" min="0" step="any" class="compact-input" style="margin:0;" oninput="syncMeasurementCalculationsEngine('sqYds', 'edit')">
+                </div>
+            </div>
+
+            <select id="editDistrict" class="luxury-select compact-select" style="margin: 5px 0; width: 100%;">
+                <option value="" disabled>UPDATE DISTRICT</option>
+                <option value="alluri sitharama raju">Alluri Sitharama Raju</option>
+                <option value="anakapalli">Anakapalli</option>
+                <option value="anantapuramu">Anantapuramu</option>
+                <option value="annamayya">Annamayya</option>
+                <option value="bapatla">Bapatla</option>
+                <option value="chittoor">Chittoor</option>
+                <option value="dr. b.r. ambedkar konaseema">Dr. B.R. Ambedkar Konaseema</option>
+                <option value="east godavari">East Godavari</option>
+                <option value="eluru">Eluru</option>
+                <option value="guntur">Guntur</option>
+                <option value="kakinada">Kakinada</option>
+                <option value="krishna">Krishna</option>
+                <option value="kurnool">Kurnool</option>
+                <option value="markapuram">Markapuram</option>
+                <option value="nandyal">Nandyal</option>
+                <option value="ntr">NTR</option>
+                <option value="palnadu">Palnadu</option>
+                <option value="parvathipuram manyam">Parvathipuram Manyam</option>
+                <option value="polavaram">Polavaram</option>
+                <option value="prakasam">Prakasam</option>
+                <option value="sri potti sriramulu nellore">Sri Potti Sriramulu Nellore</option>
+                <option value="sri sathya sai">Sri Sathya Sai</option>
+                <option value="srikakulam">Srikakulam</option>
+                <option value="tirupati">Tirupati</option>
+                <option value="visakhapatnam">Visakhapatnam</option>
+                <option value="vizianagaram">Vizianagaram</option>
+                <option value="west godavari">West Godavari</option>
+                <option value="ysr kadapa">YSR Kadapa</option>
+            </select>
+
+            <div style="margin: 10px 0; text-align: left;">
+                <label style="font-size: 9px; font-family:'Syncopate'; color:#a0a5b0; display:block; margin-bottom:5px; letter-spacing:1px;">Modify Land Images (Leave blank to keep current):</label>
+                <input type="file" id="editImages" accept="image/*" multiple class="luxury-file-input compact-file">
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button class="btn-capsule compact-action-btn" style="flex: 2; background:var(--gold); color:#000; " onclick="handleUpdateAssetSubmission(event)">SAVE CHANGES</button>
+                <button class="btn-capsule compact-action-btn cancel-btn" style="flex: 1;" onclick="safelyCloseActiveModalViaHistory()">CANCEL</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="detailModal" class="auth-wall-overlay" style="display: none;" onclick="handleOverlayClick(event, 'detailModal')">
+        <div class="modal-box luxury-detail-box">
+            
+            <div style="position: relative; width: 100%; height: 210px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <div id="detailImage" class="detail-banner-hero" style="width:100%; height:100%;"></div>
+                <button class="carousel-nav-btn prev" onclick="navigateDetailCarousel(-1)"><i class="fas fa-chevron-left"></i></button>
+                <button class="carousel-nav-btn next" onclick="navigateDetailCarousel(1)"><i class="fas fa-chevron-right"></i></button>
+                <div id="carouselDotsTracker" style="position:absolute; bottom:15px; left:50%; transform:translateX(-50%); display:flex; gap:6px; z-index:10;"></div>
+            </div>
+
+            <div class="detail-scroller-content">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <span id="detailDistrict" class="capsule-badge gold" style="margin:0;">DISTRICT</span>
+                    <span id="detailVerifiedBadge" class="capsule-badge verification" style="display:none;"><i class="fas fa-check-circle"></i> ELITE VERIFIED</span>
+                </div>
+                <h2 id="detailTitle" class="detail-main-title">PROPERTY TITLE</h2>
+                <p id="detailLocation" class="detail-sub-address"><i class="fas fa-map-marker-alt"></i> LOCATION ADDRESS</p>
+                
+                <div class="detail-info-grid">
+                    <div class="info-pill-item">
+                        <span class="pill-label">TOTAL MEASUREMENT</span>
+                        <span id="detailArea" class="pill-value">0.00 ACRES</span>
+                    </div>
+                    <div class="info-pill-item">
+                        <span class="pill-label">VALUATION ASSESS</span>
+                        <span id="detailPrice" class="pill-value" style="color: #fcf6ba;">₹ 0</span>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 12px; margin: 25px 0; align-items: center; justify-content: center; width: 100%;">
+                    <button id="detailWhatsAppBtn" class="btn-luxury-action gold" style="width: 100%; max-width: 340px; padding: 18px 0; font-size: 11px;">
+                        <i class="fab fa-whatsapp" style="font-size: 14px; margin-right: 8px;"></i> CONTACT BUYER AGENT
+                    </button>
+                    <button id="detailMapsBtn" class="btn-luxury-action glass" style="width: 100%; max-width: 340px; padding: 18px 0; font-size: 11px;">
+                        <i class="fas fa-map-marked-alt" style="font-size: 13px; margin-right: 8px;"></i> VIEW IN SATELLITE MAPS
+                    </button>
+                </div>
+
+                <p id="detailOwner" class="detail-owner-signature" style="margin-top: 20px;">Verified Owner Reference: </p>
+                
+                <div style="display: flex; flex-direction:column; gap: 12px; margin-top: 25px;">
+                    <button id="detailShareBtn" class="btn-luxury-action glass" style="width: 100%; background: rgba(37, 211, 102, 0.15); border-color: #25d366; color: #25d366;">
+                        <i class="fab fa-whatsapp" style="font-size: 12px; margin-right: 6px;"></i> SHARE TO WHATSAPP CHAT
+                    </button>
+                    <button class="btn-capsule" style="width:100%; background: rgba(255,255,255,0.02);" onclick="safelyCloseActiveModalViaHistory()">CLOSE DETAILS PAGE</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
